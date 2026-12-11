@@ -1,0 +1,15 @@
+# Core: enough to train the baseline classifier, run RAG with the TF-IDF embedder,
+# and serve the API. Install this first.
+numpy
+pandas
+scikit-learn
+joblib
+python-dotenv
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+Pillow
+redis
+pytest
+httpx

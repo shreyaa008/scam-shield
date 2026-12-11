@@ -1,0 +1,19 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.pytest_cache/
+
+# Data and models are not committed (they are large or private)
+data/raw/*
+!data/raw/.gitkeep
+data/images/*/
+models/*
+!models/.gitkeep
+reports/*
+!reports/.gitkeep
+labs/outputs/
+labs/data/
+*.egg-info/

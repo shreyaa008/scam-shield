@@ -1,0 +1,18 @@
+# Heavy ML libraries. Install these when you reach the stage that needs them.
+# A GPU is strongly recommended for BERT, ViT/Swin, diffusion and LoRA: use Google Colab.
+
+# Stage 2 (BERT), Stage 5 (ViT / Swin / labs), Stage 6 (LoRA)
+torch
+torchvision
+transformers>=4.41
+accelerate
+
+# Stage 3 (RAG with real embeddings)
+sentence-transformers
+chromadb          # optional vector database, used when VECTOR_STORE=chroma
+
+# Stage 3 (LLM explanations through the Anthropic API)
+anthropic
+
+# Stage 6 (LoRA fine-tuning)
+peft
