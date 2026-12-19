@@ -1,0 +1,21 @@
+question,expected_doc_id
+Bank is asking me to update KYC with a link,kyc_update_scam
+Mera KYC pending hai kya link par click karna chahiye,kyc_update_scam
+I got a message saying I won a lottery and must pay a fee,lottery_prize_scam
+Inaam jeeta hai fees bhejni hai,lottery_prize_scam
+Electricity will be cut tonight call this number,electricity_bill_scam
+Bijli kaatne ka message aaya hai,electricity_bill_scam
+Someone says scan QR to receive refund money,upi_refund_qr_scam
+Why am I asked to enter UPI PIN to receive money,upi_refund_qr_scam
+Job offer to earn by liking videos with deposit,fake_job_task_scam
+Telegram task job asks me to pay to unlock tasks,fake_job_task_scam
+Loan app is threatening to message my contacts,loan_app_harassment
+Instant loan app asking processing fee first,loan_app_harassment
+Caller says I am under digital arrest on video call,digital_arrest_scam
+CBI officer says send money to verify,digital_arrest_scam
+Someone asked for my OTP on a call,otp_sharing
+Bank executive wants OTP to block my card,otp_sharing
+Parcel held at customs asking clearance fee,courier_customs_scam
+Guaranteed returns stock tips group,investment_trading_scam
+I already sent money to a scammer what now,what_to_do_after_scam
+How can I check if a bank message is genuine,how_to_verify_bank_messages
