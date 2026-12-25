@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam Shield</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2430; --muted: #5b6575; --border: #dde1e8;
+    --scam: #b42318; --scam-bg: #fdecea; --unsure: #8a5a00; --unsure-bg: #fff4d6;
+    --safe: #14663a; --safe-bg: #e3f6ea; --accent: #1f5fbf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1b212b; --text: #e8ecf2; --muted: #9aa5b5; --border: #2c3544;
+      --scam: #ff8f84; --scam-bg: #3a1c1a; --unsure: #f2c14e; --unsure-bg: #3a2f12;
+      --safe: #6fd39b; --safe-bg: #15301f; --accent: #7fb0ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea, select { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  textarea { min-height: 120px; resize: vertical; }
+  .row { display: flex; gap: 12px; align-items: end; margin-top: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 160px; }
+  button { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .verdict { display: inline-block; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px; }
+  .verdict.scam { color: var(--scam); background: var(--scam-bg); }
+  .verdict.unsure, .verdict.likely_fake { color: var(--unsure); background: var(--unsure-bg); }
+  .verdict.safe, .verdict.likely_genuine { color: var(--safe); background: var(--safe-bg); }
+  .verdict.likely_fake { color: var(--scam); background: var(--scam-bg); }
+  .explanation { white-space: pre-wrap; margin: 8px 0; }
+  .meta { color: var(--muted); font-size: .85rem; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  .error { color: var(--scam); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Scam Shield</h1>
+  <p class="sub">Paste a message or upload a payment screenshot. We will tell you if it looks like a scam, and what to do.</p>
+
+  <section class="card">
+    <label for="text">Message or call transcript</label>
+    <textarea id="text" maxlength="2000" placeholder="Paste the message here"></textarea>
+    <div class="row">
+      <div>
+        <label for="language">Explain in</label>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="hi">Hindi</option>
+          <option value="pa">Punjabi</option>
+        </select>
+      </div>
+      <button id="checkText">Check message</button>
+    </div>
+    <div id="textResult"></div>
+  </section>
+
+  <section class="card">
+    <label for="image">Payment screenshot</label>
+    <input id="image" type="file" accept="image/*">
+    <div class="row"><button id="checkImage">Check screenshot</button></div>
+    <div id="imageResult"></div>
+  </section>
+
+  <p class="meta">Scam Shield can be wrong. If money is at stake, call your bank on the number printed on your card,
+  and call 1930 if you have been cheated. Do not share your OTP or PIN with anyone.</p>
+</main>
+
+<script>
+  // All text from the server is inserted with textContent, never innerHTML, so a hostile
+  // message cannot inject markup into this page.
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function showError(container, message) {
+    container.replaceChildren(el("p", "error", message));
+  }
+
+  async function post(url, options, container, button) {
+    button.disabled = true;
+    container.replaceChildren(el("p", "meta", "Checking..."));
+    try {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Something went wrong.");
+      return data;
+    } catch (error) {
+      showError(container, error.message);
+      return null;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.getElementById("checkText").addEventListener("click", async (event) => {
+    const container = document.getElementById("textResult");
+    const text = document.getElementById("text").value.trim();
+    if (!text) return showError(container, "Please paste a message first.");
+    const data = await post("/check-message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, language: document.getElementById("language").value }),
+    }, container, event.target);
+    if (!data) return;
+
+    const labels = { scam: "Looks like a scam", unsure: "Not sure: be careful", safe: "No strong scam signs" };
+    const box = el("div");
+    box.append(el("span", "verdict " + data.verdict, labels[data.verdict]));
+    if (data.likely_type) box.append(el("div", "meta", "Looks like: " + data.likely_type));
+    box.append(el("p", "explanation", data.explanation));
+    if (data.language_note) box.append(el("div", "meta", "Note: " + data.language_note));
+    if (data.sources.length) {
+      box.append(el("div", "meta", "Sources used:"));
+      const list = el("ul", "meta");
+      data.sources.forEach((s) => list.append(el("li", "", "[" + s.n + "] " + s.title)));
+      box.append(list);
+    }
+    const cacheNote = data.cache ? " | answered from " + data.cache + " cache" : "";
+    box.append(el("div", "meta", "Scam score " + data.scam_probability + " | " + data.latency_ms + " ms" + cacheNote));
+    container.replaceChildren(box);
+  });
+
+  document.getElementById("checkImage").addEventListener("click", async (event) => {
+    const container = document.getElementById("imageResult");
+    const file = document.getElementById("image").files[0];
+    if (!file) return showError(container, "Please choose an image first.");
+    const form = new FormData();
+    form.append("file", file);
+    const data = await post("/check-image", { method: "POST", body: form }, container, event.target);
+    if (!data) return;
+
+    const labels = { likely_fake: "Likely a fake screenshot", unsure: "Not sure", likely_genuine: "Looks genuine" };
+    const box = el("div");
+    box.append(el("span", "verdict " + data.verdict, labels[data.verdict]));
+    box.append(el("p", "explanation", data.advice));
+    box.append(el("div", "meta", "Fake score " + data.fake_probability));
+    container.replaceChildren(box);
+  });
+</script>
+</body>
+</html>
