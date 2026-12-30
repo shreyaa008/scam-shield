@@ -1,0 +1,23 @@
+# Stage 7: run the API together with Redis.
+#   1. Train the baseline first on your machine:  python -m scamshield.text.baseline
+#   2. docker compose up --build
+# The trained model is read from ./models, which is mounted into the container.
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      TEXT_MODEL: baseline
+      LLM_BACKEND: auto
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./models:/app/models
+    depends_on:
+      - redis
