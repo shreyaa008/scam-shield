@@ -2,7 +2,7 @@
 
 Scam Shield helps people, especially elderly people, check whether an SMS, WhatsApp message, call transcript or payment screenshot is a scam. It says **scam / unsure / safe**, explains why in simple words (English, Hinglish, Hindi or Punjabi), cites its sources, and tells the person what to do next.
 
-> **Status: first full draft.** All the code is written, but it has **not been run or tested yet**. We will run, test and fix it stage by stage as part of the learning plan. Expect small errors on first run: finding and fixing them is part of the learning.
+
 
 ## What it covers
 
